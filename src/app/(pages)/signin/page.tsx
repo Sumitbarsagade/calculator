@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from 'react';
 import { Label } from "@/components/ui/label"; 
+import { toast } from "react-toastify";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import {
@@ -10,13 +11,39 @@ import {
 } from "@tabler/icons-react";
 
 const SigninPage: React.FC = () =>  {
-     const [email, setEmail] = useState('');
-        const [password, setPassword] = useState('');
+    const [form, setForm] = useState({ email:'', password:''});
+    const [msg, setMsg]= useState("");
+
+    
 
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>)=>{
+      setForm({...form, [e.target.name]: e.target.value});
+    }
+
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log("Form submitted");
+    console.log(form);
+    const res = await fetch ('/api/auth/login',{
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(form)
+    });
+
+    const data = await res.json();
+    setMsg(data.message);
+      
+     if(data.status=="200"){
+        toast.success(data.message);
+     }
+     else{
+      toast.error(data.message);
+     }
+      
+    
+   
+   
   };
   return (
 
@@ -35,15 +62,15 @@ const SigninPage: React.FC = () =>  {
            yet
          </p>
    
-         <form className="my-8" onSubmit={handleSubmit}>
+         <form className="my-8" onSubmit ={(e)=> handleSubmit(e)}>
           
            <LabelInputContainer className="mb-4">
              <Label htmlFor="email">Email Address</Label>
-             <Input value={email} id="email" placeholder="projectmayhem@fc.com" type="email" />
+             <Input value={form.email} name="email" id="email" placeholder="projectmayhem@fc.com" onChange={handleChange} type="email" />
            </LabelInputContainer>
            <LabelInputContainer className="mb-4">
              <Label htmlFor="password">Password</Label>
-             <Input id="password" placeholder="••••••••" type="password" />
+             <Input name="password" value={form.password} onChange={handleChange}  id="password" placeholder="••••••••" type="password" />
            </LabelInputContainer>
         
    
@@ -51,7 +78,7 @@ const SigninPage: React.FC = () =>  {
              className="group/btn relative block h-10 w-full rounded-md bg-gradient-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
              type="submit"
            >
-             Sign up &rarr;
+             Sign in &rarr;
              <BottomGradient />
            </button>
    

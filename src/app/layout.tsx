@@ -3,7 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider"
 import Navbar from "@/components/Navbar";
-
+import { ToastContainer } from "react-toastify";
+import Providers from './providers';
+import { SessionProvider } from 'next-auth/react';
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -38,9 +40,14 @@ export default function RootLayout({
 
           <Navbar/>
           {children}
+           <ToastContainer position="top-right" autoClose={3000} />
         </ThemeProvider>
         
+         <Providers>{children}</Providers>
       </body>
     </html>
   );
 }
+
+
+
